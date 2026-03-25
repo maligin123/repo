@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Rodion Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a0a; --bg2:#111; --bg3:#161616; --bg4:#1c1c1c;
+  --gold:#c9a96e; --gold2:#e8c97e;
+  --text:#e8e4dc; --muted:#6b6560; --border:#222;
+  --red:#c0392b; --green:#27ae60;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Montserrat',sans-serif;font-weight:300;min-height:100vh;}
+
+/* ── LOGIN ── */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden;}
+#loginScreen::before{content:'ADMIN';position:absolute;font-family:'Cormorant Garamond',serif;font-size:25vw;font-weight:300;color:transparent;-webkit-text-stroke:1px rgba(201,169,110,0.04);pointer-events:none;user-select:none;top:50%;left:50%;transform:translate(-50%,-50%);}
+.login-box{width:400px;background:var(--bg2);border:1px solid var(--border);padding:56px 44px;position:relative;z-index:1;}
+.login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent);}
+.login-logo{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;text-align:center;margin-bottom:6px;letter-spacing:.1em;}
+.login-logo span{color:var(--gold);}
+.login-sub{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:44px;}
+.lf{margin-bottom:20px;}
+.lf label{display:block;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.lf input{width:100%;background:var(--bg3);border:1px solid var(--border);border-bottom-color:rgba(201,169,110,.3);padding:14px 16px;color:var(--text);font-family:'Montserrat',sans-serif;font-size:.85rem;outline:none;transition:border-color .3s;}
+.lf input:focus{border-color:rgba(201,169,110,.6);}
+.btn-login{width:100%;padding:16px;background:none;border:1px solid var(--gold);color:var(--gold);font-family:'Montserrat',sans-serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;margin-top:8px;transition:all .3s;position:relative;overflow:hidden;}
+.btn-login::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-101%);transition:transform .4s cubic-bezier(.4,0,.2,1);}
+.btn-login:hover::before{transform:translateX(0);}
+.btn-login:hover{color:var(--bg);}
+.btn-login span{position:relative;z-index:1;}
+.login-error{font-size:.7rem;color:var(--red);text-align:center;margin-top:16px;display:none;}
+.cloud-setup-hint{margin-top:24px;padding:16px;background:rgba(201,169,110,.05);border:1px solid rgba(201,169,110,.15);font-size:.68rem;line-height:1.8;color:var(--muted);}
+.cloud-setup-hint strong{color:var(--gold);}
+
+/* ── LAYOUT ── */
+#adminPanel{display:none;min-height:100vh;}
+.admin-layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:32px 0;position:fixed;width:240px;top:0;bottom:0;overflow-y:auto;}
+.sidebar-logo{padding:0 24px 28px;border-bottom:1px solid var(--border);margin-bottom:16px;}
+.sidebar-logo .lt{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;letter-spacing:.1em;}
+.sidebar-logo .lt span{color:var(--gold);}
+.sidebar-logo .ls{font-size:.55rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.ns-label{font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(107,101,96,.5);padding:16px 24px 8px;}
+.ni{display:flex;align-items:center;gap:12px;padding:11px 24px;cursor:pointer;transition:all .2s;font-size:.73rem;color:var(--muted);border-left:2px solid transparent;}
+.ni:hover{background:var(--bg3);color:var(--text);}
+.ni.active{background:var(--bg3);color:var(--gold);border-left-color:var(--gold);}
+.ni .ico{font-size:.95rem;width:18px;text-align:center;}
+.sidebar-bottom{padding:16px 24px;border-top:1px solid var(--border);background:var(--bg2);}
+.btn-logout{width:100%;padding:10px;background:none;border:1px solid rgba(192,57,43,.3);color:rgba(192,57,43,.7);font-family:'Montserrat',sans-serif;font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.btn-logout:hover{background:rgba(192,57,43,.1);color:var(--red);}
+.view-site-link{display:block;text-align:center;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;margin-bottom:10px;transition:color .3s;padding:8px;}
+.view-site-link:hover{color:var(--gold);}
+
+/* ── MAIN ── */
+.admin-main{margin-left:240px;padding:36px 40px;min-height:100vh;}
+.page-header{margin-bottom:36px;padding-bottom:20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;letter-spacing:.05em;}
+.page-title span{color:var(--gold);}
+.page-subtitle{font-size:.68rem;color:var(--muted);margin-top:4px;letter-spacing:.08em;}
+.admin-tab{display:none;}
+.admin-tab.active{display:block;}
+
+/* ── PANEL ── */
+.panel{background:var(--bg2);border:1px solid var(--border);padding:28px 32px;margin-bottom:22px;position:relative;}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,var(--gold),transparent);opacity:.35;}
+.panel-title{font-size:.63rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;display:flex;align-items:center;gap:12px;}
+.panel-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── FORMS ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.form-row.full{grid-template-columns:1fr;}
+.form-row.triple{grid-template-columns:1fr 1fr 1fr;}
+.field{display:flex;flex-direction:column;gap:8px;}
+.field label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+.field input,.field textarea,.field select{background:var(--bg3);border:1px solid var(--border);border-bottom-color:rgba(201,169,110,.25);padding:11px 14px;color:var(--text);font-family:'Montserrat',sans-serif;font-size:.8rem;font-weight:300;outline:none;transition:border-color .3s;width:100%;}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(201,169,110,.5);}
+.field textarea{height:90px;resize:vertical;}
+.field select option{background:var(--bg3);}
+
+/* ── BUTTONS ── */
+.btn{padding:11px 26px;font-family:'Montserrat',sans-serif;font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;border:none;transition:all .3s;display:inline-flex;align-items:center;gap:8px;}
+.btn-gold{background:var(--gold);color:var(--bg);border:1px solid var(--gold);}
+.btn-gold:hover{background:var(--gold2);}
+.btn-outline{background:none;border:1px solid var(--gold);color:var(--gold);}
+.btn-outline:hover{background:rgba(201,169,110,.1);}
+.btn-danger{background:none;border:1px solid rgba(192,57,43,.4);color:rgba(192,57,43,.8);}
+.btn-danger:hover{background:rgba(192,57,43,.1);color:var(--red);}
+.btn-sm{padding:7px 14px;font-size:.58rem;}
+.btn-group{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;}
+
+/* ── CLOUDINARY UPLOAD WIDGET ── */
+.upload-area{border:1px dashed rgba(201,169,110,.25);padding:40px 28px;text-align:center;background:var(--bg3);cursor:pointer;transition:all .35s;position:relative;}
+.upload-area:hover,.upload-area.drag-over{border-color:rgba(201,169,110,.6);background:rgba(201,169,110,.04);}
+.upload-icon{font-size:2.2rem;margin-bottom:12px;opacity:.5;}
+.upload-title{font-size:.8rem;color:var(--text);margin-bottom:6px;font-weight:400;}
+.upload-sub{font-size:.65rem;color:var(--muted);line-height:1.7;}
+.upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-progress{display:none;margin-top:20px;}
+.progress-bar{height:2px;background:var(--border);margin-top:8px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--gold);width:0;transition:width .3s;}
+.progress-label{font-size:.65rem;color:var(--muted);margin-top:6px;}
+
+/* ── CLOUD SETUP BANNER ── */
+.cloud-banner{background:rgba(201,169,110,.06);border:1px solid rgba(201,169,110,.2);padding:20px 24px;margin-bottom:22px;display:flex;gap:16px;align-items:flex-start;}
+.cloud-banner .ico{font-size:1.4rem;flex-shrink:0;margin-top:2px;}
+.cloud-banner h4{font-size:.75rem;font-weight:500;color:var(--gold);margin-bottom:6px;letter-spacing:.05em;}
+.cloud-banner p{font-size:.7rem;color:var(--muted);line-height:1.8;}
+.cloud-banner a{color:var(--gold);text-decoration:none;}
+
+/* ── CLOUDINARY CONFIG ── */
+.config-status{display:inline-flex;align-items:center;gap:8px;font-size:.65rem;padding:6px 14px;border-radius:0;}
+.config-ok{background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.3);color:#58d68d;}
+.config-bad{background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.3);color:#e74c3c;}
+
+/* ── MEDIA GRID ── */
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+.media-item{position:relative;background:var(--bg3);border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:border-color .3s;}
+.media-item:hover{border-color:rgba(201,169,110,.3);}
+.media-item img,.media-item video{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;}
+.media-item .mi-label{padding:8px 10px;font-size:.6rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.media-item .mi-del{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.7);border:none;color:#e74c3c;width:26px;height:26px;cursor:pointer;font-size:.75rem;display:none;align-items:center;justify-content:center;}
+.media-item:hover .mi-del{display:flex;}
+.media-item.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);}
+.media-item .mi-check{position:absolute;top:6px;left:6px;width:20px;height:20px;background:var(--gold);display:none;align-items:center;justify-content:center;font-size:.7rem;color:var(--bg);}
+.media-item.selected .mi-check{display:flex;}
+
+/* ── WORKS LIST ── */
+.work-row{display:grid;grid-template-columns:70px 1fr 1fr 100px 90px;gap:10px;align-items:center;padding:14px 16px;background:var(--bg3);border:1px solid var(--border);transition:border-color .3s;margin-bottom:8px;}
+.work-row:hover{border-color:rgba(201,169,110,.2);}
+.work-thumb-sm{width:70px;height:44px;object-fit:cover;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.1rem;}
+.work-row-title{font-size:.78rem;font-weight:400;}
+.work-row-cat{font-size:.63rem;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;}
+.badge{padding:3px 10px;font-size:.53rem;letter-spacing:.12em;text-transform:uppercase;}
+.badge-video{background:rgba(41,128,185,.15);color:#5dade2;border:1px solid rgba(41,128,185,.3);}
+.badge-photo{background:rgba(39,174,96,.15);color:#58d68d;border:1px solid rgba(39,174,96,.3);}
+.badge-design{background:rgba(201,169,110,.15);color:var(--gold);border:1px solid rgba(201,169,110,.3);}
+.wr-actions{display:flex;gap:6px;}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);padding:22px 24px;position:relative;}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);opacity:.25;}
+.stat-card .sn{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;color:var(--gold);line-height:1;}
+.stat-card .sl{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:6px;}
+
+/* ── SKILL EDITOR ── */
+.skill-edit-row{display:grid;grid-template-columns:46px 1fr 150px 1fr 52px;gap:10px;align-items:center;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);margin-bottom:6px;}
+.skill-edit-row input,.skill-edit-row select{background:var(--bg4);border:1px solid transparent;color:var(--text);font-family:'Montserrat',sans-serif;font-size:.73rem;padding:8px 10px;width:100%;outline:none;transition:border-color .2s;}
+.skill-edit-row input:focus,.skill-edit-row select:focus{border-color:rgba(201,169,110,.4);}
+.pct-val{font-size:.65rem;color:var(--gold);text-align:right;white-space:nowrap;}
+input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:var(--border);outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;background:var(--gold);cursor:pointer;}
+
+/* ── EXP ── */
+.exp-entry{background:var(--bg3);border:1px solid var(--border);padding:22px;margin-bottom:12px;}
+.exp-entry-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.exp-entry-head span{font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);}
+
+/* ── TOAST ── */
+.save-toast{position:fixed;bottom:28px;right:28px;background:var(--green);color:#fff;padding:14px 26px;font-size:.72rem;letter-spacing:.08em;z-index:999;display:none;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,.5);}
+.save-toast.show{display:flex;}
+
+/* ── CLOUDINARY UPLOAD SETUP MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:800;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--bg2);border:1px solid rgba(201,169,110,.25);padding:44px;max-width:520px;width:100%;position:relative;}
+.modal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--gold),transparent);}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;margin-bottom:8px;color:var(--gold);}
+.modal-steps{counter-reset:step;}
+.modal-step{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;}
+.modal-step::before{counter-increment:step;content:counter(step);min-width:26px;height:26px;background:rgba(201,169,110,.15);border:1px solid rgba(201,169,110,.3);display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--gold);flex-shrink:0;font-weight:500;}
+.modal-step p{font-size:.75rem;line-height:1.8;color:var(--muted);}
+.modal-step p strong{color:var(--text);}
+.modal-step a{color:var(--gold);text-decoration:none;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .admin-layout{grid-template-columns:1fr;}
+  .sidebar{position:relative;width:100%;height:auto;}
+  .admin-main{margin-left:0;padding:24px;}
+  .form-row,.form-row.triple{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .work-row{grid-template-columns:60px 1fr auto;}
+  .work-row-cat,.badge{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="save-toast" id="saveToast">✓ Saved</div>
+
+<!-- CLOUDINARY SETUP MODAL -->
+<div class="modal-overlay" id="setupModal">
+  <div class="modal-box">
+    <div class="modal-title">☁ Cloudinary Setup</div>
+    <p style="font-size:.72rem;color:var(--muted);line-height:1.8;margin-bottom:24px;">One-time setup — takes 3 minutes. After this, you upload files with one click directly from admin panel.</p>
+    <div class="modal-steps">
+      <div class="modal-step"><p>Go to <a href="https://cloudinary.com" target="_blank"><strong>cloudinary.com</strong></a> → Sign up free (25GB storage)</p></div>
+      <div class="modal-step"><p>In dashboard find your <strong>Cloud Name</strong> (top left, e.g. <code style="color:var(--gold)">dxyz1234</code>)</p></div>
+      <div class="modal-step"><p>Go to <strong>Settings → Upload → Upload presets</strong> → Add preset → Set to <strong>Unsigned</strong> → Save. Copy the preset name.</p></div>
+      <div class="modal-step"><p>Paste both values below and click Save.</p></div>
+    </div>
+    <div class="form-row" style="margin-top:20px;">
+      <div class="field">
+        <label>Cloud Name</label>
+        <input type="text" id="cfgCloud" placeholder="dxyz1234">
+      </div>
+      <div class="field">
+        <label>Upload Preset</label>
+        <input type="text" id="cfgPreset" placeholder="ml_default">
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-gold" onclick="saveCloudConfig()">Save & Start Uploading</button>
+      <button class="btn btn-outline" onclick="document.getElementById('setupModal').classList.remove('open')">Later</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ LOGIN ═══════════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">R<span>.</span>ODIN</div>
+    <div class="login-sub">Admin Panel · Secure Access</div>
+    <div class="lf">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" onclick="doLogin()"><span>Enter Admin Panel</span></button>
+    <div class="login-error" id="loginErr">⚠ Invalid password</div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADMIN ═══════════════ -->
+<div id="adminPanel">
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="lt">R<span>.</span>ODIN</div>
+      <div class="ls">Admin Panel</div>
+    </div>
+
+    <div class="ns-label">Content</div>
+    <div class="ni active" onclick="showTab('dashboard',this)"><span class="ico">◈</span>Dashboard</div>
+    <div class="ni" onclick="showTab('media',this)"><span class="ico">📁</span>Media Library</div>
+    <div class="ni" onclick="showTab('works',this)"><span class="ico">▤</span>Works / Projects</div>
+    <div class="ni" onclick="showTab('about',this)"><span class="ico">◉</span>About Me</div>
+    <div class="ni" onclick="showTab('skills',this)"><span class="ico">◫</span>Skills & Programs</div>
+    <div class="ni" onclick="showTab('experience',this)"><span class="ico">◷</span>Experience</div>
+    <div class="ni" onclick="showTab('contact',this)"><span class="ico">✉</span>Contacts</div>
+    <div class="ns-label">Settings</div>
+    <div class="ni" onclick="showTab('site',this)"><span class="ico">⚙</span>Site Settings</div>
+    <div class="ni" onclick="showTab('social',this)"><span class="ico">⬡</span>Social Links</div>
+    <div class="ni" onclick="showTab('cloudinary',this)"><span class="ico">☁</span>Cloudinary Config</div>
+    <div class="ni" onclick="showTab('security',this)"><span class="ico">⬟</span>Security</div>
+
+    <div class="sidebar-bottom">
+      <a href="index.html" target="_blank" class="view-site-link">↗ View Live Site</a>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="admin-tab active" id="tab-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard <span>·</span> Overview</div>
+          <div class="page-subtitle">Welcome back, Rodion</div>
+        </div>
+        <span id="cloudStatusBadge" class="config-status config-bad">☁ Cloudinary not configured</span>
+      </div>
+
+      <div id="cloudWarning" class="cloud-banner">
+        <span class="ico">☁</span>
+        <div>
+          <h4>Set up Cloudinary to upload photos & videos</h4>
+          <p>Without Cloudinary, you can still paste direct image URLs manually. With Cloudinary, you upload files directly from your computer — no links needed.<br>
+          <a href="#" onclick="document.getElementById('setupModal').classList.add('open');return false;">→ Configure Cloudinary now (3 min)</a></p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="sn" id="statW">0</div><div class="sl">Projects</div></div>
+        <div class="stat-card"><div class="sn" id="statS">0</div><div class="sl">Skills</div></div>
+        <div class="stat-card"><div class="sn" id="statM">0</div><div class="sl">Media Files</div></div>
+        <div class="stat-card"><div class="sn">5</div><div class="sl">Years Exp.</div></div>
+      </div>
+
+      <!-- QUICK ADD -->
+      <div class="panel">
+        <div class="panel-title">Quick Add Project</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Project Title *</label>
+            <input type="text" id="qTitle" placeholder="My Project Name">
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select id="qCat">
+              <option value="video">Video Editing</option>
+              <option value="photo">Photography</option>
+              <option value="design">Graphic Design</option>
+              <option value="motion">Motion Design</option>
+              <option value="commercial">Commercial</option>
+              <option value="camera">Cinematography</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:16px;">
+          <label>Upload Thumbnail / Image</label>
+          <div class="upload-area" id="quickUploadArea" ondragover="handleDragOver(event,'quickUploadArea')" ondragleave="handleDragLeave('quickUploadArea')" ondrop="handleDrop(event,'qThumbResult')">
+            <input type="file" id="quickFileInput" accept="image/*,video/*" onchange="uploadToCloudinary(this.files[0],'qThumbResult','quickUploadArea')">
+            <div class="upload-icon">📁</div>
+            <div class="upload-title">Click to choose file or drag & drop</div>
+            <div class="upload-sub">PNG, JPG, WEBP, MP4 · Max 100MB<br>Cloudinary must be configured above</div>
+          </div>
+          <div class="upload-progress" id="quickProgress">
+            <div class="progress-bar"><div class="progress-fill" id="quickFill"></div></div>
+            <div class="progress-label" id="quickLabel">Uploading...</div>
+          </div>
+          <div id="qThumbResult" style="margin-top:12px;display:none;">
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(39,174,96,.08);border:1px solid rgba(39,174,96,.25);">
+              <span style="color:#58d68d;font-size:1rem;">✓</span>
+              <div>
+                <div style="font-size:.7rem;color:#58d68d;font-weight:500;">File uploaded to Cloudinary</div>
+                <div style="font-size:.62rem;color:var(--muted);margin-top:3px;" id="qThumbUrl"></div>
+              </div>
+              <img id="qThumbPreviewImg" src="" style="width:60px;height:38px;object-fit:cover;margin-left:auto;" onerror="this.style.display='none'">
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="quickAddWork()">+ Add to Portfolio</button>
+        </div>
+      </div>
+
+      <!-- RECENT -->
+      <div class="panel">
+        <div class="panel-title">Recent Projects</div>
+        <div id="recentList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="recentEmpty" style="font-size:.75rem;color:var(--muted);padding:20px 0;display:none;">No projects yet. Add one above.</div>
+      </div>
+    </div>
+
+    <!-- ── MEDIA LIBRARY ── -->
+    <div class="admin-tab" id="tab-media">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Media <span>·</span> Library</div>
+          <div class="page-subtitle">All uploaded files</div>
+        </div>
+        <button class="btn btn-gold" onclick="document.getElementById('mlFileInput').click()">+ Upload Files</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Upload New Files</div>
+        <div class="upload-area" id="mlUploadArea" ondragover="handleDragOver(event,'mlUploadArea')" ondragleave="handleDragLeave('mlUploadArea')" ondrop="handleDropMulti(event)">
+          <input type="file" id="mlFileInput" accept="image/*,video/*" multiple onchange="uploadMultiple(this.files)">
+          <div class="upload-icon">☁</div>
+          <div class="upload-title">Click or drag & drop files here</div>
+          <div class="upload-sub">Upload multiple photos or videos at once<br>They will be stored in Cloudinary</div>
+        </div>
+        <div id="mlProgress" style="margin-top:16px;display:none;">
+          <div class="progress-bar"><div class="progress-fill" id="mlFill"></div></div>
+          <div class="progress-label" id="mlLabel">Uploading 0 / 0</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">All Media (<span id="mediaCount">0</span> files)</div>
+        <div class="media-grid" id="mediaGrid"></div>
+        <div id="mediaEmpty" style="font-size:.75rem;color:var(--muted);padding:20px 0;display:none;">No media uploaded yet.</div>
+      </div>
+    </div>
+
+    <!-- ── WORKS ── -->
+    <div class="admin-tab" id="tab-works">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Works <span>·</span> Projects</div>
+          <div class="page-subtitle">Manage your portfolio</div>
+        </div>
+        <button class="btn btn-gold" onclick="toggleAddWorkForm()">+ New Project</button>
+      </div>
+
+      <div class="panel" id="addWorkPanel" style="display:none;">
+        <div class="panel-title">Add New Project</div>
+        <div class="form-row">
+          <div class="field"><label>Title *</label><input type="text" id="wTitle" placeholder="Project name"></div>
+          <div class="field"><label>Category</label>
+            <select id="wCat">
+              <option value="video">Video Editing</option>
+              <option value="photo">Photography</option>
+              <option value="design">Graphic Design</option>
+              <option value="motion">Motion Design</option>
+              <option value="commercial">Commercial</option>
+              <option value="camera">Cinematography</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:18px;">
+          <label>Thumbnail (upload or paste URL)</label>
+          <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('wFileInput').click()">📁 Upload from computer</button>
+            <input type="file" id="wFileInput" accept="image/*,video/*" style="display:none" onchange="uploadToCloudinary(this.files[0],'wThumbResult','wUploadArea')">
+            <span style="font-size:.65rem;color:var(--muted);align-self:center;">— or —</span>
+            <input type="url" id="wThumbUrl" placeholder="Paste any direct image URL" style="flex:1;min-width:200px;background:var(--bg3);border:1px solid var(--border);padding:9px 12px;color:var(--text);font-family:'Montserrat',sans-serif;font-size:.75rem;outline:none;" oninput="previewManualUrl(this.value)">
+          </div>
+          <div id="wThumbResult" style="margin-top:10px;display:none;">
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(39,174,96,.08);border:1px solid rgba(39,174,96,.25);">
+              <span style="color:#58d68d;">✓</span>
+              <div style="font-size:.7rem;color:#58d68d;">Thumbnail ready</div>
+              <img id="wThumbImg" src="" style="width:60px;height:38px;object-fit:cover;margin-left:auto;" onerror="this.style.display='none'">
+            </div>
+          </div>
+          <div id="wManualPreview" style="margin-top:10px;display:none;">
+            <img id="wManualImg" src="" style="width:80px;height:50px;object-fit:cover;" onerror="this.style.display='none'">
+          </div>
+        </div>
+
+        <div class="form-row full">
+          <div class="field"><label>Description</label><textarea id="wDesc" placeholder="Describe the project..."></textarea></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Client / Brand</label><input type="text" id="wClient" placeholder="Client name"></div>
+          <div class="field"><label>Year</label><input type="text" id="wYear" placeholder="2024"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Tags (comma separated)</label><input type="text" id="wTags" placeholder="cinematic, brand, motion"></div>
+          <div class="field"><label>Pin to top</label>
+            <select id="wFeatured"><option value="no">No</option><option value="yes">Yes — Featured</option></select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="saveWork()">Save Project</button>
+          <button class="btn btn-outline" onclick="toggleAddWorkForm()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">All Projects (<span id="worksTotal">0</span>)</div>
+        <div id="worksList"></div>
+        <div id="worksEmpty" style="font-size:.75rem;color:var(--muted);padding:20px 0;display:none;">No projects yet.</div>
+      </div>
+    </div>
+
+    <!-- ── ABOUT ── -->
+    <div class="admin-tab" id="tab-about">
+      <div class="page-header"><div><div class="page-title">About <span>·</span> Me</div><div class="page-subtitle">Edit your personal info</div></div></div>
+      <div class="panel">
+        <div class="panel-title">Personal Info</div>
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input type="text" id="aName" value="Rodion"></div>
+          <div class="field"><label>Roles (shown in hero)</label><input type="text" id="aRoles" value="Editor · Graphic Designer · Cameraman"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Years of Experience</label><input type="number" id="aYears" value="5"></div>
+          <div class="field"><label>Projects Count</label><input type="text" id="aProjects" value="120+"></div>
+        </div>
+        <div class="form-row full">
+          <div class="field"><label>Quote / Italic tagline</label><input type="text" id="aBio" value="I don't just edit footage — I sculpt time, rhythm, and emotion."></div>
+        </div>
+        <div class="form-row full">
+          <div class="field"><label>Main bio paragraph</label><textarea id="aText">With over 5 years of professional experience spanning video editing, graphic design, and cinematography, I bring a multi-disciplinary eye to every project.</textarea></div>
+        </div>
+
+        <div class="field" style="margin-bottom:20px;">
+          <label>Profile Photo</label>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('aPhotoFile').click()">📁 Upload Photo</button>
+            <input type="file" id="aPhotoFile" accept="image/*" style="display:none" onchange="uploadToCloudinary(this.files[0],'aPhotoResult','')">
+            <span style="font-size:.65rem;color:var(--muted);">— or paste URL —</span>
+            <input type="url" id="aPhotoUrl" placeholder="https://..." style="flex:1;min-width:200px;background:var(--bg3);border:1px solid var(--border);padding:9px 12px;color:var(--text);font-family:'Montserrat',sans-serif;font-size:.75rem;outline:none;">
+          </div>
+          <div id="aPhotoResult" style="margin-top:8px;display:none;">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(39,174,96,.08);border:1px solid rgba(39,174,96,.25);">
+              <span style="color:#58d68d;font-size:.7rem;">✓ Photo uploaded</span>
+              <img id="aPhotoImg" src="" style="width:40px;height:40px;object-fit:cover;border-radius:0;margin-left:auto;" onerror="this.style.display='none'">
+            </div>
+          </div>
+        </div>
+        <div class="btn-group"><button class="btn btn-gold" onclick="saveSection('about')">Save Changes</button></div>
+      </div>
+    </div>
+
+    <!-- ── SKILLS ── -->
+    <div class="admin-tab" id="tab-skills">
+      <div class="page-header">
+        <div><div class="page-title">Skills <span>·</span> Programs</div><div class="page-subtitle">Tools and expertise levels</div></div>
+        <button class="btn btn-gold" onclick="addSkill()">+ Add Skill</button>
+      </div>
+      <div class="panel">
+        <div class="panel-title">All Skills</div>
+        <div style="display:grid;grid-template-columns:46px 1fr 150px 1fr 52px;gap:10px;padding:6px 14px 12px;margin-bottom:4px;">
+          <span style="font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);">Icon</span>
+          <span style="font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);">Name</span>
+          <span style="font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);">Level</span>
+          <span style="font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);">Proficiency %</span>
+          <span></span>
+        </div>
+        <div id="skillsList"></div>
+        <div class="btn-group"><button class="btn btn-gold" onclick="saveSection('skills')">Save All</button></div>
+      </div>
+    </div>
+
+    <!-- ── EXPERIENCE ── -->
+    <div class="admin-tab" id="tab-experience">
+      <div class="page-header">
+        <div><div class="page-title">Experience <span>·</span> Career</div><div class="page-subtitle">Professional timeline</div></div>
+        <button class="btn btn-gold" onclick="addExp()">+ Add Entry</button>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Career Timeline</div>
+        <div id="expList"></div>
+        <div class="btn-group"><button class="btn btn-gold" onclick="saveSection('experience')">Save Timeline</button></div>
+      </div>
+    </div>
+
+    <!-- ── CONTACT ── -->
+    <div class="admin-tab" id="tab-contact">
+      <div class="page-header"><div><div class="page-title">Contact <span>·</span> Info</div></div></div>
+      <div class="panel">
+        <div class="panel-title">Contact Details</div>
+        <div class="form-row">
+          <div class="field"><label>Email</label><input type="email" id="cEmail" placeholder="you@email.com"></div>
+          <div class="field"><label>Phone</label><input type="tel" id="cPhone" placeholder="+7 ..."></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>City / Location</label><input type="text" id="cCity" placeholder="Moscow, Russia"></div>
+          <div class="field"><label>Availability Status</label>
+            <select id="cStatus">
+              <option>Available for projects</option>
+              <option>Busy · Limited availability</option>
+              <option>Not available currently</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group"><button class="btn btn-gold" onclick="saveSection('contact')">Save</button></div>
+      </div>
+    </div>
+
+    <!-- ── SITE SETTINGS ── -->
+    <div class="admin-tab" id="tab-site">
+      <div class="page-header"><div><div class="page-title">Site <span>·</span> Settings</div></div></div>
+      <div class="panel">
+        <div class="panel-title">General</div>
+        <div class="form-row">
+          <div class="field"><label>Browser Tab Title</label><input type="text" id="sTitle" value="Rodion — Editor & Visual Designer"></div>
+          <div class="field"><label>Logo Text</label><input type="text" id="sLogo" value="R.ODIN"></div>
+        </div>
+        <div class="form-row full">
+          <div class="field"><label>SEO Meta Description</label><textarea id="sMeta" style="height:70px;">Professional video editor, graphic designer and cameraman with 5 years of experience.</textarea></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Accent Color</label><input type="color" id="sColor" value="#c9a96e" style="height:46px;cursor:pointer;"></div>
+          <div class="field"><label>Hero Availability Tag</label><input type="text" id="sAvail" value="Available for projects · 2024"></div>
+        </div>
+        <div class="btn-group"><button class="btn btn-gold" onclick="saveSection('site')">Save</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Hero Stats</div>
+        <div class="form-row triple">
+          <div class="field"><label>Stat 1 Number</label><input type="text" id="s1n" value="5"></div>
+          <div class="field"><label>Stat 1 Label</label><input type="text" id="s1l" value="Years Exp."></div>
+        </div>
+        <div class="form-row triple">
+          <div class="field"><label>Stat 2 Number</label><input type="text" id="s2n" value="120+"></div>
+          <div class="field"><label>Stat 2 Label</label><input type="text" id="s2l" value="Projects"></div>
+        </div>
+        <div class="form-row triple">
+          <div class="field"><label>Stat 3 Number</label><input type="text" id="s3n" value="60+"></div>
+          <div class="field"><label>Stat 3 Label</label><input type="text" id="s3l" value="Clients"></div>
+        </div>
+        <div class="btn-group"><button class="btn btn-gold" onclick="saveSection('stats')">Save Stats</button></div>
+      </div>
+    </div>
+
+    <!-- ── SOCIAL ── -->
+    <div class="admin-tab" id="tab-social">
+      <div class="page-header"><div><div class="page-title">Social <span>·</span> Links</div></div></div>
+      <div class="panel">
+        <div class="panel-title">Social Media URLs</div>
+        <div class="form-row">
+          <div class="field"><label>Instagram</label><input type="url" id="soIg" placeholder="https://instagram.com/..."></div>
+          <div class="field"><label>Telegram</label><input type="url" id="soTg" placeholder="https://t.me/..."></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>YouTube</label><input type="url" id="soYt" placeholder="https://youtube.com/@..."></div>
+          <div class="field"><label>Behance</label><input type="url" id="soBe" placeholder="https://behance.net/..."></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Vimeo</label><input type="url" id="soVm" placeholder="https://vimeo.com/..."></div>
+          <div class="field"><label>LinkedIn</label><input type="url" id="soLi" placeholder="https://linkedin.com/in/..."></div>
+        </div>
+        <div class="btn-group"><button class="btn btn-gold" onclick="saveSection('social')">Save Links</button></div>
+      </div>
+    </div>
+
+    <!-- ── CLOUDINARY CONFIG ── -->
+    <div class="admin-tab" id="tab-cloudinary">
+      <div class="page-header"><div><div class="page-title">Cloudinary <span>·</span> Config</div><div class="page-subtitle">Media upload settings</div></div></div>
+      <div class="panel">
+        <div class="panel-title">Setup Instructions</div>
+        <div class="modal-steps" style="margin-bottom:24px;">
+          <div class="modal-step"><p>Go to <a href="https://cloudinary.com" target="_blank" style="color:var(--gold)"><strong>cloudinary.com</strong></a> → Sign up free. You get <strong>25GB storage</strong>.</p></div>
+          <div class="modal-step"><p>In dashboard, find your <strong>Cloud Name</strong> (shown top-left of the dashboard page).</p></div>
+          <div class="modal-step"><p>Go to <strong>Settings → Upload → Upload presets</strong> → click <strong>Add upload preset</strong> → set Signing Mode to <strong>Unsigned</strong> → Save. Copy the preset name.</p></div>
+          <div class="modal-step"><p>Paste both below and save. After that, file upload buttons will work everywhere in admin.</p></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Cloud Name *</label><input type="text" id="cfgCloud2" placeholder="dxyz1234"></div>
+          <div class="field"><label>Upload Preset *</label><input type="text" id="cfgPreset2" placeholder="ml_default"></div>
+        </div>
+        <div id="cloudConfigStatus" style="font-size:.72rem;margin-top:8px;display:none;"></div>
+        <div class="btn-group">
+          <button class="btn btn-gold" onclick="saveCloudConfig2()">Save & Test</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECURITY ── -->
+    <div class="admin-tab" id="tab-security">
+      <div class="page-header"><div><div class="page-title">Security <span>·</span> Access</div></div></div>
+      <div class="panel">
+        <div class="panel-title">Change Password</div>
+        <div class="form-row">
+          <div class="field"><label>Current Password</label><input type="password" id="secCur"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>New Password</label><input type="password" id="secNew"></div>
+          <div class="field"><label>Confirm</label><input type="password" id="secConf"></div>
+        </div>
+        <div id="secMsg" style="font-size:.7rem;margin-top:8px;display:none;"></div>
+        <div class="btn-group"><button class="btn btn-gold" onclick="changePass()">Update Password</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Export / Import</div>
+        <p style="font-size:.73rem;color:var(--muted);line-height:1.9;margin-bottom:16px;">Backup all your portfolio data as JSON. Useful if you migrate to a new device.</p>
+        <div class="btn-group">
+          <button class="btn btn-outline" onclick="exportData()">⬇ Export JSON</button>
+          <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆ Import JSON</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+      <div class="panel">
+        <div class="panel-title" style="color:var(--red)">Danger Zone</div>
+        <p style="font-size:.73rem;color:var(--muted);line-height:1.9;margin-bottom:16px;">Reset all content to defaults. Cannot be undone.</p>
+        <button class="btn btn-danger" onclick="resetAll()">Reset All Content</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════
+// AUTH
+// ═══════════════════════════════
+const PASS_KEY = 'rod_admin_pass';
+const getPass = () => localStorage.getItem(PASS_KEY) || 'rodion2024';
+
+function doLogin() {
+  if (document.getElementById('loginPass').value === getPass()) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    init();
+  } else {
+    const e = document.getElementById('loginErr');
+    e.style.display = 'block';
+    setTimeout(() => e.style.display = 'none', 3000);
+  }
+}
+
+function doLogout() {
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+}
+
+function changePass() {
+  const cur = document.getElementById('secCur').value;
+  const nw = document.getElementById('secNew').value;
+  const cf = document.getElementById('secConf').value;
+  const msg = document.getElementById('secMsg');
+  msg.style.display = 'block';
+  if (cur !== getPass()) { msg.style.color='var(--red)'; msg.textContent='⚠ Wrong current password'; return; }
+  if (nw !== cf || nw.length < 4) { msg.style.color='var(--red)'; msg.textContent='⚠ Passwords do not match'; return; }
+  localStorage.setItem(PASS_KEY, nw);
+  msg.style.color = 'var(--green)'; msg.textContent = '✓ Password updated';
+}
+
+// ═══════════════════════════════
+// STORAGE HELPERS
+// ═══════════════════════════════
+const S = (k, v) => localStorage.setItem('p_' + k, JSON.stringify(v));
+const L = (k, d) => { try { return JSON.parse(localStorage.getItem('p_' + k)) ?? d; } catch { return d; } };
+
+// ═══════════════════════════════
+// TOAST
+// ═══════════════════════════════
+function toast(msg) {
+  const t = document.getElementById('saveToast');
+  t.textContent = '✓ ' + (msg || 'Saved');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════
+// TABS
+// ═══════════════════════════════
+function showTab(name, el) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+// ═══════════════════════════════
+// CLOUDINARY UPLOAD
+// ═══════════════════════════════
+let cloudName = '', uploadPreset = '';
+
+function loadCloudConfig() {
+  const cfg = L('cloud', {});
+  cloudName = cfg.name || '';
+  uploadPreset = cfg.preset || '';
+  if (cloudName && uploadPreset) {
+    document.getElementById('cfgCloud2').value = cloudName;
+    document.getElementById('cfgPreset2').value = uploadPreset;
+    document.getElementById('cfgCloud').value = cloudName;
+    document.getElementById('cfgPreset').value = uploadPreset;
+    document.getElementById('cloudWarning').style.display = 'none';
+    document.getElementById('cloudStatusBadge').className = 'config-status config-ok';
+    document.getElementById('cloudStatusBadge').textContent = '☁ Cloudinary connected';
+  }
+}
+
+function saveCloudConfig() {
+  const n = document.getElementById('cfgCloud').value.trim();
+  const p = document.getElementById('cfgPreset').value.trim();
+  if (!n || !p) { alert('Fill in both fields'); return; }
+  cloudName = n; uploadPreset = p;
+  S('cloud', { name: n, preset: p });
+  document.getElementById('setupModal').classList.remove('open');
+  document.getElementById('cloudWarning').style.display = 'none';
+  document.getElementById('cloudStatusBadge').className = 'config-status config-ok';
+  document.getElementById('cloudStatusBadge').textContent = '☁ Cloudinary connected';
+  toast('Cloudinary configured!');
+}
+
+function saveCloudConfig2() {
+  const n = document.getElementById('cfgCloud2').value.trim();
+  const p = document.getElementById('cfgPreset2').value.trim();
+  const st = document.getElementById('cloudConfigStatus');
+  if (!n || !p) { st.style.display='block'; st.style.color='var(--red)'; st.textContent='⚠ Fill in both fields'; return; }
+  cloudName = n; uploadPreset = p;
+  S('cloud', { name: n, preset: p });
+  document.getElementById('cloudWarning').style.display = 'none';
+  document.getElementById('cloudStatusBadge').className = 'config-status config-ok';
+  document.getElementById('cloudStatusBadge').textContent = '☁ Cloudinary connected';
+  st.style.display = 'block'; st.style.color = 'var(--green)'; st.textContent = '✓ Saved! Upload buttons are now active.';
+  toast('Cloudinary saved!');
+}
+
+// Upload a single file to Cloudinary
+async function uploadToCloudinary(file, resultDivId, areaId) {
+  if (!file) return;
+
+  if (!cloudName || !uploadPreset) {
+    document.getElementById('setupModal').classList.add('open');
+    return;
+  }
+
+  const progressId = areaId === 'quickUploadArea' ? 'quickProgress' : null;
+  const fillId     = areaId === 'quickUploadArea' ? 'quickFill'     : null;
+  const labelId    = areaId === 'quickUploadArea' ? 'quickLabel'    : null;
+
+  if (progressId) {
+    document.getElementById(progressId).style.display = 'block';
+    document.getElementById(fillId).style.width = '0%';
+    document.getElementById(labelId).textContent = 'Uploading...';
+  }
+
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('upload_preset', uploadPreset);
+
+  // Determine resource type
+  const isVideo = file.type.startsWith('video/');
+  const url = `https://api.cloudinary.com/v1_1/${cloudName}/${isVideo ? 'video' : 'image'}/upload`;
+
+  return new Promise((resolve) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && fillId) {
+        const pct = Math.round(e.loaded / e.total * 100);
+        document.getElementById(fillId).style.width = pct + '%';
+        document.getElementById(labelId).textContent = `Uploading... ${pct}%`;
+      }
+    };
+
+    xhr.onload = () => {
+      if (progressId) document.getElementById(progressId).style.display = 'none';
+      if (xhr.status === 200) {
+        const data = JSON.parse(xhr.responseText);
+        const secureUrl = data.secure_url;
+
+        // Save to media library
+        const media = L('media', []);
+        media.unshift({ url: secureUrl, name: file.name, type: isVideo ? 'video' : 'image', ts: Date.now() });
+        S('media', media);
+        renderMediaGrid();
+
+        // Show result
+        const resultDiv = document.getElementById(resultDivId);
+        if (resultDiv) {
+          resultDiv.style.display = 'block';
+          const urlEl = document.getElementById(resultDivId.replace('Result','Url'));
+          if (urlEl) urlEl.textContent = secureUrl;
+          const imgEl = document.getElementById(resultDivId.replace('Result','Img') + (resultDivId==='qThumbResult'?'':''));
+          // Try to find a preview image
+          ['qThumbPreviewImg','wThumbImg','aPhotoImg'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && resultDivId.includes(id.replace('Img','').replace('Preview',''))) {
+              el.src = secureUrl; el.style.display = 'block';
+            }
+          });
+        }
+
+        // Store last uploaded URL in hidden field
+        window._lastUploadedUrl = secureUrl;
+        resolve(secureUrl);
+        toast('File uploaded!');
+      } else {
+        if (progressId) document.getElementById(progressId).style.display = 'none';
+        alert('Upload failed. Check your Cloud Name and Upload Preset in Cloudinary Config tab.');
+        resolve(null);
+      }
+    };
+
+    xhr.onerror = () => {
+      if (progressId) document.getElementById(progressId).style.display = 'none';
+      alert('Network error during upload.');
+      resolve(null);
+    };
+
+    xhr.send(fd);
+  });
+}
+
+// Multi-file upload
+async function uploadMultiple(files) {
+  const arr = Array.from(files);
+  if (!cloudName || !uploadPreset) { document.getElementById('setupModal').classList.add('open'); return; }
+
+  const prog = document.getElementById('mlProgress');
+  const fill = document.getElementById('mlFill');
+  const lbl  = document.getElementById('mlLabel');
+  prog.style.display = 'block';
+
+  for (let i = 0; i < arr.length; i++) {
+    lbl.textContent = `Uploading ${i + 1} / ${arr.length} — ${arr[i].name}`;
+    fill.style.width = (i / arr.length * 100) + '%';
+    await uploadToCloudinary(arr[i], '', '');
+  }
+
+  fill.style.width = '100%';
+  lbl.textContent = `Done! ${arr.length} files uploaded.`;
+  setTimeout(() => { prog.style.display = 'none'; }, 2500);
+  renderMediaGrid();
+  toast(`${arr.length} files uploaded!`);
+}
+
+// Drag & Drop
+function handleDragOver(e, areaId) {
+  e.preventDefault();
+  document.getElementById(areaId).classList.add('drag-over');
+}
+function handleDragLeave(areaId) {
+  document.getElementById(areaId).classList.remove('drag-over');
+}
+function handleDrop(e, resultId) {
+  e.preventDefault();
+  document.getElementById('quickUploadArea').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) uploadToCloudinary(file, resultId, 'quickUploadArea');
+}
+function handleDropMulti(e) {
+  e.preventDefault();
+  document.getElementById('mlUploadArea').classList.remove('drag-over');
+  uploadMultiple(e.dataTransfer.files);
+}
+
+// Manual URL preview (fallback if no Cloudinary)
+function previewManualUrl(url) {
+  const prev = document.getElementById('wManualPreview');
+  const img  = document.getElementById('wManualImg');
+  if (!url) { prev.style.display = 'none'; return; }
+  img.src = url;
+  prev.style.display = 'block';
+  window._manualThumbUrl = url;
+}
+
+// ═══════════════════════════════
+// MEDIA GRID
+// ═══════════════════════════════
+function renderMediaGrid() {
+  const media = L('media', []);
+  const grid  = document.getElementById('mediaGrid');
+  const empty = document.getElementById('mediaEmpty');
+  document.getElementById('mediaCount').textContent = media.length;
+  document.getElementById('statM').textContent = media.length;
+
+  if (!media.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  grid.innerHTML = media.map((m, i) => `
+    <div class="media-item">
+      ${m.type === 'video'
+        ? `<video src="${m.url}" muted style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block"></video>`
+        : `<img src="${m.url}" alt="${m.name}" onerror="this.parentElement.style.background='var(--bg4)'">`
+      }
+      <div class="mi-label">${m.name}</div>
+      <button class="mi-del" onclick="deleteMedia(${i},event)">✕</button>
+    </div>
+  `).join('');
+}
+
+function deleteMedia(i, e) {
+  e.stopPropagation();
+  const media = L('media', []);
+  media.splice(i, 1);
+  S('media', media);
+  renderMediaGrid();
+  toast('Deleted');
+}
+
+// ═══════════════════════════════
+// WORKS
+// ═══════════════════════════════
+let works = [];
+
+const DEFAULT_WORKS = [
+  { id: 1, title: 'Cinematic Reel 2024', cat: 'Video Editing', type: 'video', thumb: '', desc: '', tags: 'cinematic', year: '2024', client: '' },
+  { id: 2, title: 'Urban Photography Series', cat: 'Photography', type: 'photo', thumb: '', desc: '', tags: 'urban', year: '2024', client: '' },
+  { id: 3, title: 'Brand Motion Design', cat: 'Motion Design', type: 'design', thumb: '', desc: '', tags: 'brand', year: '2023', client: '' },
+];
+
+function loadWorks() {
+  works = L('works', DEFAULT_WORKS);
+  renderWorks();
+  renderRecent();
+  document.getElementById('statW').textContent = works.length;
+  document.getElementById('worksTotal').textContent = works.length;
+}
+
+function renderWorks() {
+  const list  = document.getElementById('worksList');
+  const empty = document.getElementById('worksEmpty');
+  if (!works.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  list.innerHTML = works.map(w => `
+    <div class="work-row">
+      <div class="work-thumb-sm">${w.thumb ? `<img src="${w.thumb}" style="width:70px;height:44px;object-fit:cover;" onerror="this.style.display='none'">` : (w.type === 'video' ? '▶' : w.type === 'photo' ? '◈' : '◉')}</div>
+      <div class="work-row-title">${w.title}</div>
+      <div class="work-row-cat">${w.cat}</div>
+      <span class="badge badge-${w.type}">${w.type}</span>
+      <div class="wr-actions">
+        <button class="btn btn-sm btn-danger" onclick="deleteWork(${w.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('worksTotal').textContent = works.length;
+  document.getElementById('statW').textContent = works.length;
+}
+
+function renderRecent() {
+  const list  = document.getElementById('recentList');
+  const empty = document.getElementById('recentEmpty');
+  if (!works.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  list.innerHTML = works.slice(0, 5).map(w => `
+    <div class="work-row">
+      <div class="work-thumb-sm">${w.thumb ? `<img src="${w.thumb}" style="width:70px;height:44px;object-fit:cover;">` : (w.type === 'video' ? '▶' : '◈')}</div>
+      <div class="work-row-title">${w.title}</div>
+      <div class="work-row-cat">${w.cat}</div>
+      <span class="badge badge-${w.type}">${w.type}</span>
+      <div class="wr-actions"><button class="btn btn-sm btn-danger" onclick="deleteWork(${w.id})">✕</button></div>
+    </div>
+  `).join('');
+}
+
+function toggleAddWorkForm() {
+  const p = document.getElementById('addWorkPanel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  if (p.style.display === 'block') p.scrollIntoView({ behavior: 'smooth' });
+}
+
+function saveWork() {
+  const title = document.getElementById('wTitle').value.trim();
+  if (!title) { alert('Title required'); return; }
+  const catEl = document.getElementById('wCat');
+  const catTxt = catEl.options[catEl.selectedIndex].text;
+  const catVal = catEl.value;
+
+  // Get thumb: prefer uploaded, then manual URL
+  let thumb = window._lastUploadedUrl || document.getElementById('wThumbUrl').value.trim() || window._manualThumbUrl || '';
+
+  const w = {
+    id: Date.now(),
+    title,
+    cat: catTxt,
+    type: catVal === 'photo' ? 'photo' : (catVal === 'design' || catVal === 'motion') ? 'design' : 'video',
+    thumb,
+    desc: document.getElementById('wDesc').value.trim(),
+    client: document.getElementById('wClient').value.trim(),
+    year: document.getElementById('wYear').value.trim() || new Date().getFullYear().toString(),
+    tags: document.getElementById('wTags').value.trim(),
+    featured: document.getElementById('wFeatured').value,
+  };
+
+  if (w.featured === 'yes') works.unshift(w); else works.push(w);
+  S('works', works);
+  renderWorks();
+  renderRecent();
+  toggleAddWorkForm();
+  window._lastUploadedUrl = null;
+  window._manualThumbUrl = null;
+  toast('Project saved!');
+}
+
+function quickAddWork() {
+  const title = document.getElementById('qTitle').value.trim();
+  const catEl = document.getElementById('qCat');
+  const catVal = catEl.value;
+  const catTxt = catEl.options[catEl.selectedIndex].text;
+  const thumb = window._lastUploadedUrl || '';
+
+  if (!title) { alert('Please enter a project title'); return; }
+
+  const w = {
+    id: Date.now(),
+    title,
+    cat: catTxt,
+    type: catVal === 'photo' ? 'photo' : (catVal === 'design' || catVal === 'motion') ? 'design' : 'video',
+    thumb,
+    desc: '', client: '', year: new Date().getFullYear().toString(), tags: catVal
+  };
+
+  works.unshift(w);
+  S('works', works);
+  renderWorks();
+  renderRecent();
+
+  document.getElementById('qTitle').value = '';
+  document.getElementById('qThumbResult').style.display = 'none';
+  window._lastUploadedUrl = null;
+  toast('Added to portfolio!');
+}
+
+function deleteWork(id) {
+  if (!confirm('Delete this project?')) return;
+  works = works.filter(w => w.id !== id);
+  S('works', works);
+  renderWorks();
+  renderRecent();
+  toast('Deleted');
+}
+
+// ═══════════════════════════════
+// SKILLS
+// ═══════════════════════════════
+let skillsData = [];
+
+const DEFAULT_SKILLS = [
+  { icon:'🎬', name:'Adobe Premiere Pro',   level:'Expert',       pct:97 },
+  { icon:'✨', name:'After Effects',         level:'Expert',       pct:95 },
+  { icon:'🖌', name:'Photoshop',             level:'Expert',       pct:96 },
+  { icon:'📐', name:'Illustrator',           level:'Advanced',     pct:85 },
+  { icon:'🎨', name:'DaVinci Resolve',       level:'Expert',       pct:92 },
+  { icon:'📦', name:'Cinema 4D',             level:'Advanced',     pct:78 },
+  { icon:'🌐', name:'Figma / Adobe XD',      level:'Advanced',     pct:80 },
+  { icon:'📷', name:'Lightroom Classic',     level:'Expert',       pct:94 },
+  { icon:'🎵', name:'Adobe Audition',        level:'Intermediate', pct:70 },
+  { icon:'🖥', name:'Final Cut Pro',         level:'Advanced',     pct:82 },
+  { icon:'🔲', name:'InDesign',              level:'Advanced',     pct:76 },
+  { icon:'🎯', name:'Motion Graphics',       level:'Expert',       pct:93 },
+  { icon:'🎞', name:'Color Grading',         level:'Expert',       pct:95 },
+  { icon:'🔊', name:'Sound Design',          level:'Advanced',     pct:75 },
+  { icon:'📡', name:'3D Compositing',        level:'Intermediate', pct:68 },
+  { icon:'🏗', name:'VFX / Green Screen',   level:'Advanced',     pct:82 },
+];
+
+function loadSkills() {
+  skillsData = L('skills', DEFAULT_SKILLS);
+  renderSkillsEditor();
+  document.getElementById('statS').textContent = skillsData.length;
+}
+
+function renderSkillsEditor() {
+  const list = document.getElementById('skillsList');
+  list.innerHTML = skillsData.map((s, i) => `
+    <div class="skill-edit-row">
+      <input type="text" value="${s.icon}" placeholder="🎬" style="text-align:center;font-size:1.1rem" oninput="skillsData[${i}].icon=this.value">
+      <input type="text" value="${s.name}" placeholder="Skill name" oninput="skillsData[${i}].name=this.value">
+      <select oninput="skillsData[${i}].level=this.value" style="background:var(--bg4);border:1px solid transparent;color:var(--text);font-family:'Montserrat',sans-serif;font-size:.72rem;padding:8px;width:100%;outline:none;">
+        ${['Expert','Advanced','Intermediate','Beginner'].map(l => `<option ${s.level===l?'selected':''}>${l}</option>`).join('')}
+      </select>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="range" min="0" max="100" value="${s.pct}" oninput="skillsData[${i}].pct=parseInt(this.value);document.getElementById('pv${i}').textContent=this.value+'%'">
+        <span id="pv${i}" class="pct-val">${s.pct}%</span>
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="removeSkill(${i})">✕</button>
+    </div>
+  `).join('');
+  document.getElementById('statS').textContent = skillsData.length;
+}
+
+function addSkill() {
+  skillsData.push({ icon:'⭐', name:'New Skill', level:'Advanced', pct:80 });
+  renderSkillsEditor();
+}
+
+function removeSkill(i) {
+  skillsData.splice(i, 1);
+  renderSkillsEditor();
+}
+
+// ═══════════════════════════════
+// EXPERIENCE
+// ═══════════════════════════════
+let expData = [];
+
+const DEFAULT_EXP = [
+  { year:'2022 — Present', role:'Senior Video Editor & Motion Designer', company:'Freelance', desc:'Working with international brands and production companies. High-end commercial content, cinematic edits, motion design.' },
+  { year:'2020 — 2022',    role:'Video Editor & Graphic Designer',       company:'Creative Studio', desc:'Post-production for ad campaigns, corporate films, social content. Visual identities for 20+ brands.' },
+  { year:'2019 — 2020',    role:'Junior Editor & Cameraman',             company:'Media Production', desc:'Started career shooting and editing for TV commercials. Built strong cinematography foundations.' },
+];
+
+function loadExp() {
+  expData = L('experience', DEFAULT_EXP);
+  renderExpEditor();
+}
+
+function renderExpEditor() {
+  document.getElementById('expList').innerHTML = expData.map((e, i) => `
+    <div class="exp-entry">
+      <div class="exp-entry-head">
+        <span>Entry ${i + 1}</span>
+        <button class="btn btn-sm btn-danger" onclick="removeExp(${i})">✕ Remove</button>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Period</label><input type="text" value="${e.year}" oninput="expData[${i}].year=this.value"></div>
+        <div class="field"><label>Role / Position</label><input type="text" value="${e.role}" oninput="expData[${i}].role=this.value"></div>
+      </div>
+      <div class="form-row full">
+        <div class="field"><label>Company</label><input type="text" value="${e.company}" oninput="expData[${i}].company=this.value"></div>
+      </div>
+      <div class="field"><label>Description</label><textarea oninput="expData[${i}].desc=this.value">${e.desc}</textarea></div>
+    </div>
+  `).join('');
+}
+
+function addExp() {
+  expData.unshift({ year:'2024 — Present', role:'New Position', company:'Company', desc:'Description...' });
+  renderExpEditor();
+}
+
+function removeExp(i) {
+  expData.splice(i, 1);
+  renderExpEditor();
+}
+
+// ═══════════════════════════════
+// SAVE SECTIONS
+// ═══════════════════════════════
+function saveSection(sec) {
+  if (sec === 'skills')     { S('skills', skillsData); document.getElementById('statS').textContent = skillsData.length; }
+  if (sec === 'experience') { S('experience', expData); }
+  if (sec === 'about')      {
+    S('about', {
+      name: document.getElementById('aName').value,
+      roles: document.getElementById('aRoles').value,
+      years: document.getElementById('aYears').value,
+      projects: document.getElementById('aProjects').value,
+      bio: document.getElementById('aBio').value,
+      text: document.getElementById('aText').value,
+      photo: window._lastUploadedUrl || document.getElementById('aPhotoUrl').value,
+    });
+  }
+  if (sec === 'contact')    { S('contact', { email: document.getElementById('cEmail').value, phone: document.getElementById('cPhone').value, city: document.getElementById('cCity').value, status: document.getElementById('cStatus').value }); }
+  if (sec === 'site')       { S('site', { title: document.getElementById('sTitle').value, logo: document.getElementById('sLogo').value, meta: document.getElementById('sMeta').value, color: document.getElementById('sColor').value, avail: document.getElementById('sAvail').value }); }
+  if (sec === 'stats')      { S('stats', { s1n:document.getElementById('s1n').value, s1l:document.getElementById('s1l').value, s2n:document.getElementById('s2n').value, s2l:document.getElementById('s2l').value, s3n:document.getElementById('s3n').value, s3l:document.getElementById('s3l').value }); }
+  if (sec === 'social')     { S('social', { ig:document.getElementById('soIg').value, tg:document.getElementById('soTg').value, yt:document.getElementById('soYt').value, be:document.getElementById('soBe').value, vm:document.getElementById('soVm').value, li:document.getElementById('soLi').value }); }
+  toast();
+}
+
+// ═══════════════════════════════
+// LOAD ALL
+// ═══════════════════════════════
+function init() {
+  loadCloudConfig();
+  loadWorks();
+  loadSkills();
+  loadExp();
+  renderMediaGrid();
+
+  // Fill saved form values
+  const ab = L('about', {}); const ct = L('contact', {}); const so = L('social', {}); const si = L('site', {}); const st = L('stats', {});
+  if (ab.name)    document.getElementById('aName').value = ab.name;
+  if (ab.roles)   document.getElementById('aRoles').value = ab.roles;
+  if (ab.years)   document.getElementById('aYears').value = ab.years;
+  if (ab.projects) document.getElementById('aProjects').value = ab.projects;
+  if (ab.bio)     document.getElementById('aBio').value = ab.bio;
+  if (ab.text)    document.getElementById('aText').value = ab.text;
+  if (ab.photo)   document.getElementById('aPhotoUrl').value = ab.photo;
+
+  if (ct.email)  document.getElementById('cEmail').value = ct.email;
+  if (ct.phone)  document.getElementById('cPhone').value = ct.phone;
+  if (ct.city)   document.getElementById('cCity').value = ct.city;
+
+  if (so.ig) document.getElementById('soIg').value = so.ig;
+  if (so.tg) document.getElementById('soTg').value = so.tg;
+  if (so.yt) document.getElementById('soYt').value = so.yt;
+  if (so.be) document.getElementById('soBe').value = so.be;
+  if (so.vm) document.getElementById('soVm').value = so.vm;
+  if (so.li) document.getElementById('soLi').value = so.li;
+
+  if (si.title) document.getElementById('sTitle').value = si.title;
+  if (si.logo)  document.getElementById('sLogo').value  = si.logo;
+  if (si.meta)  document.getElementById('sMeta').value  = si.meta;
+  if (si.color) document.getElementById('sColor').value = si.color;
+  if (si.avail) document.getElementById('sAvail').value = si.avail;
+
+  if (st.s1n) document.getElementById('s1n').value = st.s1n;
+  if (st.s1l) document.getElementById('s1l').value = st.s1l;
+  if (st.s2n) document.getElementById('s2n').value = st.s2n;
+  if (st.s2l) document.getElementById('s2l').value = st.s2l;
+  if (st.s3n) document.getElementById('s3n').value = st.s3n;
+  if (st.s3l) document.getElementById('s3l').value = st.s3l;
+}
+
+// ═══════════════════════════════
+// EXPORT / IMPORT / RESET
+// ═══════════════════════════════
+function exportData() {
+  const keys = ['works','skills','experience','about','contact','social','site','stats','media','cloud'];
+  const data = {};
+  keys.forEach(k => { data[k] = L(k, null); });
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rodion-portfolio-backup.json';
+  a.click();
+}
+
+function importData(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = (ev) => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      Object.entries(d).forEach(([k,v]) => { if(v !== null) S(k,v); });
+      init();
+      toast('Data imported!');
+    } catch { alert('Invalid JSON file'); }
+  };
+  r.readAsText(f);
+}
+
+function resetAll() {
+  if (!confirm('Reset ALL content to defaults?')) return;
+  ['works','skills','experience','about','contact','social','site','stats','media'].forEach(k => localStorage.removeItem('p_' + k));
+  init();
+  toast('Reset to defaults');
+}
+</script>
+</body>
+</html>
